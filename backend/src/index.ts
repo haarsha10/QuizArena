@@ -11,6 +11,7 @@ let connectionPromise: Promise<typeof mongoose> | null = null;
 const allowedOrigins = new Set([
   "http://localhost:5173",
   "http://127.0.0.1:5173",
+  "https://quiz-arena-virid-phi.vercel.app",
   ...(process.env.FRONTEND_URL || "").split(",").map(origin => origin.trim()).filter(Boolean)
 ]);
 app.use(cors({

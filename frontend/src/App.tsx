@@ -37,9 +37,11 @@ function GameLogo({ name }: { name: string }) {
   );
 }
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:5000/api")
-});
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const apiBaseUrl = configuredApiUrl
+  ? configuredApiUrl.endsWith("/api") ? configuredApiUrl : `${configuredApiUrl}/api`
+  : import.meta.env.PROD ? "/api" : "http://localhost:5000/api";
+const api = axios.create({ baseURL: apiBaseUrl });
 api.interceptors.request.use(config => {
   const token = localStorage.getItem("quizarena_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
