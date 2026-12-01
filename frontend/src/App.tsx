@@ -44,6 +44,15 @@ api.interceptors.request.use(config => {
   return config;
 });
 
+function getAuthErrorMessage(error: unknown): string {
+  if (!axios.isAxiosError<{ message?: string }>(error)) return "Authentication request failed. Please try again.";
+  if (error.response?.data?.message) return error.response.data.message;
+  if (!error.response) {
+    return `Cannot reach the API at ${api.defaults.baseURL}. Check that the backend is running and its FRONTEND_URL includes this site's address.`;
+  }
+  return `Authentication failed with status ${error.response.status}. Please try again.`;
+}
+
 type AuthUser = { id: string; name: string; email: string; xp: number };
 type Question = { _id: string; category: string; difficulty: string; question: string; options: string[] };
 
@@ -200,7 +209,7 @@ function AuthPage({ mode, onAuthenticated }: { mode: "login" | "register"; onAut
       localStorage.setItem("quizarena_token", data.token);
       onAuthenticated(data.user);
       navigate("/dashboard", { replace: true });
-    } catch (err: any) { setError(err.response?.data?.message || "Authentication failed"); setLoading(false); }
+    } catch (err: unknown) { setError(getAuthErrorMessage(err)); setLoading(false); }
   }
   return <main className="auth-page"><form className="auth-card" onSubmit={submit}><div className="brand auth-brand"><Gamepad2 /> QUIZ<span>ARENA</span></div><h1>{mode === "login" ? "Welcome back" : "Create account"}</h1>{mode === "register" && <label>Name<input value={name} onChange={e => setName(e.target.value)} required /></label>}<label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={6} required /></label>{error && <p className="error">{error}</p>}<button className="primary wide" type="submit" disabled={loading}>{loading ? "PLEASE WAIT..." : mode === "login" ? "LOGIN" : "REGISTER"}</button><p>{mode === "login" ? "New challenger?" : "Already registered?"} <Link to={mode === "login" ? "/register" : "/login"}>{mode === "login" ? "Create account" : "Login"}</Link></p></form></main>;
 }
