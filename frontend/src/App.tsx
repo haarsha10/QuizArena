@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import { BarChart3, Clock3, Gamepad2, Trophy, UserRound, Zap } from "lucide-react";
+import { siFortnite, siPubg, siRoblox, siRockstargames, siValorant } from "simple-icons";
 import "./App.css";
 
 const gameMarks: Record<string, { mark: string; className: string }> = {
@@ -17,9 +18,23 @@ const gameMarks: Record<string, { mark: string; className: string }> = {
   "Gaming Universe": { mark: "GU", className: "mark-universe" }
 };
 
+const officialGameIcons: Record<string, typeof siFortnite> = {
+  "GTA V": siRockstargames,
+  "GTA V / GTA Series": siRockstargames,
+  "PUBG / BGMI": siPubg,
+  "Fortnite": siFortnite,
+  "Valorant": siValorant,
+  "Roblox": siRoblox
+};
+
 function GameLogo({ name }: { name: string }) {
   const logo = gameMarks[name] || { mark: "GA", className: "mark-universe" };
-  return <div className={`game-logo ${logo.className}`} aria-label={`${name} logo`}><span>{logo.mark}</span></div>;
+  const icon = officialGameIcons[name];
+  return (
+    <div className={`game-logo ${logo.className}`} role="img" aria-label={`${name} logo`}>
+      <span>{icon ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.path} /></svg> : logo.mark}</span>
+    </div>
+  );
 }
 
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api" });
