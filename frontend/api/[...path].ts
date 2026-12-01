@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import app, { connectToDatabase } from "../../backend/src/index";
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const { default: app, connectToDatabase } = await import("../../backend/src/index");
     const requestUrl = req.url || "/";
     if (!requestUrl.startsWith("/api/") && requestUrl !== "/api") {
       req.url = `/api${requestUrl.startsWith("/") ? requestUrl : `/${requestUrl}`}`;
