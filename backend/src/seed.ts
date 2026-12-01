@@ -104,9 +104,7 @@ const facts: Record<string, Fact[]> = {
 
 const difficulties = ["Easy", "Moderate", "Difficult"] as const;
 
-async function main() {
-  await mongoose.connect(process.env.MONGODB_URI || "");
-  await Question.deleteMany({});
+export async function seedQuestions() {
   const questions = [];
   for (const [category, categoryFacts] of Object.entries(facts)) {
     for (const difficulty of difficulties) {
@@ -128,12 +126,33 @@ async function main() {
       }
     }
   }
-  await Question.insertMany(questions);
-  console.log(`Seeded ${questions.length} questions`);
-  await mongoose.disconnect();
+  const existing = await Question.find({}, "category difficulty question").lean();
+  const existingKeys = new Set(existing.map(question =>
+    [question.category, question.difficulty, question.question].join("\0")
+  ));
+  const missing = questions.filter(question => {
+    const key = [question.category, question.difficulty, question.question].join("\0");
+    if (existingKeys.has(key)) return false;
+    existingKeys.add(key);
+    return true;
+  });
+  if (missing.length) await Question.insertMany(missing);
+  console.log(`Added ${missing.length} missing questions`);
+  return missing.length;
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exit(1);
-});
+async function main() {
+  await mongoose.connect(process.env.MONGODB_URI || "");
+  try {
+    await seedQuestions();
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error);
+    process.exit(1);
+  });
+}
